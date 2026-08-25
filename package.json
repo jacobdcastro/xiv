@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "check:types": "! rg -n \"\\bany\\b|@ts-(ignore|expect-error)\" src pack test --glob '!pack/prompts/**' --glob '!pack/node_modules/**'",
-    "verify": "bun run typecheck && bun test"
+    "verify": "bun run typecheck && bun test",
+    "docs": "cd docs && bun run dev"
   },
   "dependencies": {
     "@clack/prompts": "^1.6.0",

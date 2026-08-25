@@ -1,0 +1,23 @@
+{
+  "name": "xiv-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vocs dev --port 1414",
+    "build": "vocs build",
+    "preview": "vocs preview"
+  },
+  "dependencies": {
+    "mermaid": "^11",
+    "react": "^19",
+    "react-dom": "^19",
+    "vite": "^8",
+    "vocs": "^2.8.5",
+    "waku": "1.0.0-beta.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9.3"
+  }
+}
