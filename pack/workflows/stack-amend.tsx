@@ -70,7 +70,9 @@ const { Workflow, Task, Sequence, smithers, outputs } = createSmithers({
 export default smithers((ctx) => {
   const stackMapPath = ctx.input.stackMapPath;
   const message = ctx.input.message;
-  const hint = ctx.input.target;
+  // `?? ""` on both: omitted inputs hydrate as `null`, which renders as the literal "null" in a
+  // prompt and slips past the `repo === ""` sentinel below.
+  const hint = ctx.input.target ?? "";
   const map = stackMapPath ? loadStackMapSync(stackMapPath) : null;
 
   if (map === null) {
@@ -85,7 +87,7 @@ export default smithers((ctx) => {
     );
   }
 
-  const repo = ctx.input.repo;
+  const repo = ctx.input.repo ?? "";
   const entries = repo === "" ? entriesInOrder(map) : entriesForRepo(map, repo);
   const explicit = hint ? findEntryByIssue(map, hint) ?? findEntryByBranch(map, hint) : undefined;
   const located = ctx.outputMaybe(outputs.locate, { nodeId: "amend:locate" });

@@ -54,7 +54,9 @@ export default smithers((ctx) => {
     );
   }
 
-  const repo = ctx.input.repo;
+  // `?? ""`: an omitted `repo` hydrates as `null`, which would slip past the `repo === ""` sentinel
+  // and filter the substack against a repo key of `null`.
+  const repo = ctx.input.repo ?? "";
   const maxRounds = ctx.input.maxRounds ?? 2;
 
   const entries = (repo === "" ? entriesInOrder(map) : entriesForRepo(map, repo)).filter(hasPr);
