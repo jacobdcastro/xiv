@@ -44,7 +44,12 @@ on PATH (`brew install jj`). For the deeper model, see the repo `README.md` and 
 3. **Inspect** — `xiv stack status` (positions/branches/PRs), `xiv stack preview` (check out the
    tip to try the whole feature), `xiv stack triage` (compact next-action state).
 4. **Publish** — `xiv stack push` is the **only** command that touches GitHub: opens PRs for the
-   next batch and re-syncs any open PR a later amend re-flowed.
+   next batch and re-syncs any open PR a later amend re-flowed. Each PR gets a real description:
+   an agent reads that entry's own diff (`base...branch`, which for a stacked entry is exactly its
+   contribution) and writes Summary / Test Plan / Known gaps. The issue link and stack position are
+   appended from the map, not written by the agent. "Known gaps" is fed by the findings the local
+   review raised during `build` and the loop shipped anyway — recorded on the entry at build time,
+   because publishing happens later in its own run. A failed description does not block the PR.
 5. **Amend** — `xiv stack amend -m "…"` applies a change to one entry and lets jj re-flow it through
    the descendants, then re-validates. Local-only until you `push` again.
 6. **Settle** — `xiv stack review` reads the open stacked PRs' CI status and human review comments

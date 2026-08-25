@@ -59,7 +59,14 @@ export default smithers((ctx) => {
         <SubflowLoose
           id="pr"
           workflow={prReviewLoop}
-          input={{ branch: impl?.branch, base: ctx.input.base, issueContext: issue }}
+          input={{
+            branch: impl?.branch,
+            base: ctx.input.base,
+            issueContext: issue,
+            // Carried from the implement run so the PR's "Known gaps" reflects what the review
+            // actually raised, rather than what the describing agent can infer from the diff.
+            knownGaps: impl?.knownGaps ?? [],
+          }}
           output={outputs.prResult}
           skipIf={impl === undefined}
         />

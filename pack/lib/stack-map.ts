@@ -18,6 +18,15 @@ const stackStatusSchema = z.enum([
 
 const stackEngineSchema = z.enum(["jj"]);
 
+// Findings the build ended without fixing. Recorded at build time so the publish step — a separate
+// command, in a separate run — can describe the change honestly without re-reviewing it.
+const knownGapSchema = z.object({
+  severity: z.enum(["blocker", "high", "medium", "low", "nit"]),
+  title: z.string(),
+  detail: z.string().default(""),
+  path: z.string().nullable().default(null),
+});
+
 const stackEntrySchema = z.object({
   position: z.number().int().nonnegative(),
   issueId: z.string(),
@@ -32,6 +41,7 @@ const stackEntrySchema = z.object({
   prUrl: z.string().optional(),
   pushedSha: z.string().optional(),
   dependsOn: z.array(z.string()).optional(),
+  knownGaps: z.array(knownGapSchema).default([]),
 });
 
 const repoConfigSchema = z.object({

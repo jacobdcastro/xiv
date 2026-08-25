@@ -24,7 +24,7 @@ const FULL_FIXTURE = {
   entries: [
     { position: 0, issueId: "ENG-100", issueTitle: "Bottom", repo: "api", branchName: "feat/eng-100", changeId: "c0", baseBranch: "develop", headSha: "aaa", status: "merged" },
     { position: 1, issueId: "ENG-101", issueTitle: "Middle", repo: "api", branchName: "feat/eng-101", changeId: "c1", baseBranch: "feat/eng-100", headSha: "bbb", status: "pr-open", prNumber: 1240, prUrl: "https://x/1240", pushedSha: "bbb" },
-    { position: 2, issueId: "ENG-102", issueTitle: "Top", repo: "web", branchName: "feat/eng-102", changeId: "c2", baseBranch: "main", headSha: "ccc", status: "implemented", dependsOn: ["ENG-101"] },
+    { position: 2, issueId: "ENG-102", issueTitle: "Top", repo: "web", branchName: "feat/eng-102", changeId: "c2", baseBranch: "main", headSha: "ccc", status: "implemented", dependsOn: ["ENG-101"], knownGaps: [{ severity: "low", title: "No retry on transient upload failure", detail: "Accepted for this slice.", path: "web/upload.ts" }] },
   ],
   createdAt: "2026-06-13T00:00:00.000Z",
   updatedAt: "2026-06-13T00:00:00.000Z",
@@ -71,6 +71,7 @@ describe("stack-map CLI/pack contract", () => {
           baseBranch: "main",
           headSha: "",
           status: "pending" as const,
+          knownGaps: [],
         },
       ],
     };

@@ -41,6 +41,7 @@ function entry(position: number, status: StackStatus, extra: Partial<StackEntry>
     baseBranch: position === 0 ? "main" : `feat/eng-${100 + position - 1}`,
     headSha: "",
     status,
+    knownGaps: [],
     ...extra,
   };
 }

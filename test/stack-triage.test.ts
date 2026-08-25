@@ -14,6 +14,7 @@ function entry(repo: string, position: number, status: StackStatus, extra: Parti
     baseBranch: "main",
     headSha: "sha",
     status,
+    knownGaps: [],
     ...extra,
   };
 }

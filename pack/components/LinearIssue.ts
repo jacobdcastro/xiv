@@ -15,7 +15,8 @@ export const linearIssueSchema = z.object({
   url: z.string().default(""),
 });
 
-export const finalizeSchema = z.object({
+/** What the finalize agent reports after committing the work. */
+export const finalizeReportSchema = z.object({
   branch: z.string(),
   headSha: z.string().default(""),
   issueKey: z.string(),
@@ -24,5 +25,32 @@ export const finalizeSchema = z.object({
   summary: z.string(),
 });
 
+/**
+ * A finding the loop ended without fixing — the reviewer raised it and the run shipped anyway.
+ *
+ * Deliberately narrower than a full review finding: the line-anchoring fields only mean something
+ * against a specific diff, and these outlive the run that produced them (they are persisted on the
+ * stack map and read back by a later publish). Carrying stale line numbers across a rebase would be
+ * worse than carrying none.
+ */
+export const knownGapSchema = z.object({
+  severity: z.enum(["blocker", "high", "medium", "low", "nit"]),
+  title: z.string(),
+  detail: z.string().default(""),
+  path: z.string().nullable().default(null),
+});
+
+/**
+ * The workflow's result. Extends the agent's report with what the loop itself observed, so a later
+ * command can describe the change honestly without re-deriving it.
+ */
+export const finalizeSchema = finalizeReportSchema.extend({
+  /** Null when no review ran (skipped, or it failed to produce a verdict). */
+  reviewVerdict: z.enum(["approve", "request_changes", "comment"]).nullable().default(null),
+  knownGaps: z.array(knownGapSchema).default([]),
+});
+
 export type LinearIssue = z.infer<typeof linearIssueSchema>;
+export type FinalizeReport = z.infer<typeof finalizeReportSchema>;
+export type KnownGap = z.infer<typeof knownGapSchema>;
 export type FinalizeResult = z.infer<typeof finalizeSchema>;

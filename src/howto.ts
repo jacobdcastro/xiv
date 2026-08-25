@@ -73,6 +73,15 @@ REVIEW
   are CI status and comments from human reviewers; "xiv stack review" / "xiv pr refine" read
   those, fix what they raise, and push.
 
+PR DESCRIPTIONS
+  Before each PR is opened, an agent reads that PR's own diff (base...branch, so for a stacked
+  entry it sees only that entry's change) and writes a real description: Summary, Test Plan, and
+  Known gaps. The stack position and issue link are appended from the stack map rather than
+  written by the agent, so they are always correct.
+  "Known gaps" is not guesswork: findings the local review raised and the loop shipped without
+  fixing are recorded on the stack entry at build time and handed to the describing agent. If
+  describing fails, the PR still opens with the plain footer.
+
 ONE ISSUE (no stack needed)
   xiv implement <ENG-123>     build it on a branch, local (plan -> implement -> validate -> review)
   xiv ship <ENG-123>          build it + open a PR + settle CI and human comments

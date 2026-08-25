@@ -30,6 +30,14 @@ const stackStatusSchema = z.enum([
 
 const stackEngineSchema = z.enum(["jj"]);
 
+// Mirror of the same shape in pack/lib/stack-map.ts — kept honest by the contract test.
+const knownGapSchema = z.object({
+  severity: z.enum(["blocker", "high", "medium", "low", "nit"]),
+  title: z.string(),
+  detail: z.string().default(""),
+  path: z.string().nullable().default(null),
+});
+
 const stackEntrySchema = z.object({
   position: z.number().int().nonnegative(),
   issueId: z.string(),
@@ -44,6 +52,7 @@ const stackEntrySchema = z.object({
   prUrl: z.string().optional(),
   pushedSha: z.string().optional(),
   dependsOn: z.array(z.string()).optional(),
+  knownGaps: z.array(knownGapSchema).default([]),
 });
 
 const repoConfigSchema = z.object({
@@ -130,6 +139,7 @@ export function planToEntries(
       baseBranch: base,
       headSha: "",
       status: "pending",
+      knownGaps: [],
     };
   });
 }

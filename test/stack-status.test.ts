@@ -14,6 +14,7 @@ function entry(position: number, patch: Partial<StackEntry> = {}): StackEntry {
     baseBranch: position === 0 ? "main" : `feat/eng-${100 + position - 1}`,
     headSha: "",
     status: "pending",
+    knownGaps: [],
     ...patch,
   };
 }

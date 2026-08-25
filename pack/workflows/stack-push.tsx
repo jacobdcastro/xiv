@@ -7,8 +7,10 @@
 /** @jsxImportSource smithers-orchestrator */
 import { createSmithers } from "smithers-orchestrator";
 import { z } from "zod/v4";
+import { composePrBody, prDescriptionSchema } from "../components/PrDescription";
 import { prOpenSchema } from "../components/PrReview";
 import {
+  entriesForRepo,
   entriesToPush,
   loadStackMapSync,
   prBaseFor,
@@ -17,6 +19,7 @@ import {
   staleEntries,
   updateEntry,
 } from "../lib/stack-map";
+import PrDescribePrompt from "../prompts/pr-describe.mdx";
 import PrOpenPrompt from "../prompts/pr-open.mdx";
 import StackResyncPrompt from "../prompts/stack-resync.mdx";
 import { agents } from "../agents";
@@ -43,9 +46,18 @@ const ackSchema = z.object({
 const { Workflow, Task, Sequence, smithers, outputs } = createSmithers({
   input: inputSchema,
   prOpen: prOpenSchema,
+  describe: prDescriptionSchema,
   resync: resyncSchema,
   ack: ackSchema,
 });
+
+/** Render the known gaps for the describe prompt, or say plainly that there are none. */
+function gapsBlock(gaps: readonly { severity: string; title: string; detail: string; path: string | null }[]): string {
+  if (gaps.length === 0) return "(none recorded — the review raised nothing that went unfixed)";
+  return gaps
+    .map((gap) => `- [${gap.severity}] ${gap.title}${gap.path !== null ? ` (${gap.path})` : ""}: ${gap.detail}`)
+    .join("\n");
+}
 
 export default smithers((ctx) => {
   const stackMapPath = ctx.input.stackMapPath;
@@ -66,6 +78,8 @@ export default smithers((ctx) => {
   const repo = ctx.input.repo || (repoKeys(map)[0] ?? "");
   const stale = staleEntries(map, repo);
   const newBatch = entriesToPush(map, repo, ctx.input.count);
+  // Total for this repo's substack, so a PR can say "entry 2 of 4" rather than a bare index.
+  const substackSize = entriesForRepo(map, repo).length;
 
   return (
     <Workflow name="stack-push">
@@ -104,15 +118,39 @@ export default smithers((ctx) => {
         {/* Publish the next batch of built entries, bottom to top, as stacked PRs. */}
         {newBatch.map((entry) => {
           const opened = ctx.outputMaybe(outputs.prOpen, { nodeId: `push:open:${entry.issueId}` });
+          const described = ctx.outputMaybe(outputs.describe, { nodeId: `push:describe:${entry.issueId}` });
           const base = prBaseFor(map, entry);
           const title = `${entry.issueId}: ${entry.issueTitle}`;
-          const body = [
-            `Part of the \`${map.feature}\` stack (entry ${entry.position}).`,
+          // Facts we already hold. The describing agent is never asked to restate these — it would
+          // eventually garble the stack position, and there is nothing to gain from letting it try.
+          const footerLines = [
             `Linear issue: ${entry.issueId}`,
-            `Stacked on \`${base}\`.`,
-          ].join("\n\n");
+            `Part of the \`${map.feature}\` stack (entry ${entry.position + 1} of ${substackSize}), stacked on \`${base}\`.`,
+          ];
+          // Falls back to the bare footer when describing failed. A PR with a thin body is a far
+          // better outcome than a stack that stops publishing because prose generation broke.
+          const body = described !== undefined
+            ? composePrBody({ description: described, footerLines })
+            : footerLines.join("\n\n");
           return (
             <Sequence key={`open-${entry.issueId}`}>
+              <Task
+                id={`push:describe:${entry.issueId}`}
+                output={outputs.describe}
+                agent={agents.autonomous}
+                continueOnFail
+                timeoutMs={900_000}
+                heartbeatTimeoutMs={300_000}
+              >
+                <PrDescribePrompt
+                  branch={entry.branchName}
+                  base={base}
+                  issueRef={`${entry.issueId} — ${entry.issueTitle}`}
+                  knownGaps={gapsBlock(entry.knownGaps)}
+                  acceptanceCriteria="(see the linked issue; describe the diff, not the ticket)"
+                  schema={JSON.stringify(prDescriptionSchema.shape, null, 2)}
+                />
+              </Task>
               <Task
                 id={`push:open:${entry.issueId}`}
                 output={outputs.prOpen}

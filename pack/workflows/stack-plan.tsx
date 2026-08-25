@@ -95,6 +95,7 @@ export default smithers((ctx) => {
                 baseBranch: base,
                 headSha: "",
                 status: "pending",
+                knownGaps: [],
               };
             });
             const map = createStackMap({

@@ -159,6 +159,21 @@ export interface PlanFile {
 }
 
 /** One reviewable unit of a stack: a Linear issue built on a branch stacked atop the previous entry in its repo. */
+/** Severity of a review finding that was raised but not fixed. */
+export type GapSeverity = "blocker" | "high" | "medium" | "low" | "nit";
+
+/**
+ * A finding the build ended without fixing. Persisted on the entry so the publish step — a separate
+ * command, in a separate run — can name the change's real limitations without re-reviewing it.
+ */
+export interface KnownGap {
+  readonly severity: GapSeverity;
+  readonly title: string;
+  readonly detail: string;
+  /** Repo-relative path, or null for a finding that isn't about one file. */
+  readonly path: string | null;
+}
+
 export interface StackEntry {
   readonly position: StackPosition;
   readonly issueId: IssueId;
@@ -179,6 +194,8 @@ export interface StackEntry {
   readonly pushedSha?: GitSha;
   /** Logical (often cross-repo) dependencies — issues this entry assumes are done. Used to flag, not to auto-rebase. */
   readonly dependsOn?: readonly IssueId[];
+  /** Review findings the build shipped without fixing. Feeds the PR description's "Known gaps". */
+  readonly knownGaps: readonly KnownGap[];
 }
 
 /**

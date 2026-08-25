@@ -1,0 +1,76 @@
+# Describe a pull request
+
+Write the description for a pull request that is about to be opened. Return ONLY the required JSON
+object — no prose, no markdown, no code fences. The first character of your response must be `{`
+and the last must be `}`.
+
+## The change
+
+- Branch: `{props.branch}`
+- Base: `{props.base}`
+- Issue: {props.issueRef}
+
+## Read the diff first
+
+```
+git diff {props.base}...{props.branch}
+```
+
+Start with `--stat` to see the shape, then read the full diff, then open whatever surrounding files
+you need to understand what the change actually does. The base is the branch this PR merges into,
+so this diff is exactly this PR's contribution and nothing else.
+
+You are describing **only what is in this diff**. Do not describe work from earlier branches, and
+do not restate the issue — the reader can open it.
+
+## What a good description does
+
+**Be specific.** Name real files, functions, routes, flags. A bullet that would read the same on a
+different PR is worthless. "Refactors the auth module for clarity" tells a reviewer nothing;
+"Moves token refresh out of `useSession` into `refreshClient` so it runs once per app load rather
+than per hook consumer" tells them where to look and what to check.
+
+**Say what does NOT change** when a reviewer would otherwise wonder. If you touched a shared path
+but deliberately left one caller alone, say so — that is the question they were going to ask.
+
+**Lead with the outcome, not the process.** What the change does, not the order you did it in.
+
+**Set a scope note only when the change is genuinely unusual** — much larger than it looks like it
+should be, or spanning more surface than the title implies. Explain why it is one coherent change
+rather than apologising. Leave it null otherwise; a scope note on a normal PR is noise.
+
+**Test plan is evidence, not intention.** What covers this: which tests, which commands pass, and
+the manual steps a reviewer would take to see it work. If you ran something and it passed, say so
+plainly. Do not claim coverage you did not verify in the diff.
+
+**Known gaps must be honest.** Anything already known is listed below — carry each one forward in
+your own words, and add anything else the diff makes obvious (a TODO, an unhandled case, a test
+that asserts less than it appears to). Distinguish clearly between a limitation this change
+introduces and one that already existed on the base branch: never present an inherited problem as
+one you caused, or a caused one as inherited. An empty list is a fine and common answer — do not
+invent gaps to fill the section.
+
+## Already-known gaps
+
+These were raised during review and the change shipped without fixing them. Fold them in:
+
+{props.knownGaps}
+
+## Acceptance criteria
+
+{props.acceptanceCriteria}
+
+## Hard constraints
+
+ANONYMITY: this text is posted publicly on GitHub. Never mention the tooling that produced the
+change — no internal tool, workflow, command, or step names, and nothing about how the work was
+orchestrated. Describe only the change itself. It must read as ordinary human-authored engineering
+writing.
+
+Do not modify a single file, do not commit, and do not open the pull request. Reading is your only
+side effect.
+
+REQUIRED OUTPUT:
+{props.schema}
+
+Return ONLY raw JSON matching the required output schema.

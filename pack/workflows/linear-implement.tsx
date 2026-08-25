@@ -8,7 +8,12 @@
 import { createSmithers, Loop } from "smithers-orchestrator";
 import { z } from "zod/v4";
 import { linearImplementAgents } from "../agents";
-import { finalizeSchema, linearIssueSchema, type LinearIssue } from "../components/LinearIssue";
+import {
+  finalizeReportSchema,
+  finalizeSchema,
+  linearIssueSchema,
+  type LinearIssue,
+} from "../components/LinearIssue";
 import { localReviewSchema } from "../components/LocalReview";
 import { implementOutputSchema, validateOutputSchema } from "../components/ValidationLoop";
 import AcceptanceReviewPrompt from "../prompts/acceptance-review.mdx";
@@ -51,10 +56,13 @@ const { Workflow, Task, Sequence, smithers } = createSmithers({
   implement: implementOutputSchema,
   validate: validateOutputSchema,
   review: localReviewSchema,
+  // What the finalize AGENT reports. Separate from `output` below so exactly one node writes the
+  // result table — the composing step does, deterministically.
+  finalizeReport: finalizeReportSchema,
   // The workflow's primary result table MUST be named `output`: the engine reads
   // `schema.output` to populate RunResult.output, which is what SubflowLoose
   // (in stack-build / linear-to-pr) consumes. Naming it anything else makes the
-  // subflow receive `undefined` and fail INVALID_OUTPUT validation. See finalize task below.
+  // subflow receive `undefined` and fail INVALID_OUTPUT validation. See compose-output below.
   output: finalizeSchema,
 });
 
@@ -103,6 +111,7 @@ export default smithers((ctx) => {
   // and symmetrically a stale `approve` would let a later broken iteration through.
   const validate = ctx.outputMaybe("validate", { nodeId: "impl:validate" });
   const review = ctx.outputMaybe("review", { nodeId: "impl:review" });
+  const finalizeReport = ctx.outputMaybe("finalizeReport", { nodeId: "finalize" });
   const hasValidated = validate !== undefined;
   const validationPassed = hasValidated && validate.allPassed !== false;
   // VALIDATION IS THE ARBITER — the review is advisory and may only ever WITHHOLD done, never
@@ -192,13 +201,34 @@ export default smithers((ctx) => {
             </Task>
           </Sequence>
         </Loop>
-        <Task id="finalize" output={finalizeSchema} agent={linearImplementAgents.finalize}>
+        <Task id="finalize" output={finalizeReportSchema} agent={linearImplementAgents.finalize}>
           {[
             `Ensure all implemented work for Linear issue ${ctx.input.issueId} is committed on a dedicated branch named \`${branch}\` (create it from the current base branch if it does not exist; do not push, do not open a PR).`,
             "Stage and commit all uncommitted changes with a clear message referencing the issue.",
             `Then report: the branch name (\`${branch}\`), the current head SHA (git rev-parse HEAD), the issue key (${issue?.key ?? ctx.input.issueId}), the issue title, the acceptance criteria, and a short summary of what was implemented.`,
             "Do NOT open or merge a pull request - committing locally is the only action.",
           ].join("\n\n")}
+        </Task>
+        {/* Compose the workflow result deterministically, rather than asking the finalize agent to
+            transcribe findings it never saw. `ctx.latest` (not the unpinned read used by the
+            done-gate) is correct here: this runs after the loop and wants the FINAL review, not
+            whichever iteration ctx happens to be pointing at. Anything the last review still
+            reported is by definition unfixed — the loop ended without addressing it. */}
+        <Task id="compose-output" output={finalizeSchema} skipIf={finalizeReport === undefined}>
+          {async () => {
+            if (finalizeReport === undefined) throw new Error("finalize produced no report to compose");
+            const finalReview = ctx.latest("review", "impl:review");
+            return {
+              ...finalizeReport,
+              reviewVerdict: finalReview?.verdict ?? null,
+              knownGaps: (finalReview?.findings ?? []).map((finding) => ({
+                severity: finding.severity,
+                title: finding.title,
+                detail: finding.body,
+                path: finding.path,
+              })),
+            };
+          }}
         </Task>
       </Sequence>
     </Workflow>

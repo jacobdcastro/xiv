@@ -74,7 +74,10 @@ export default smithers((ctx) => {
     );
   }
 
-  const repo = ctx.input.repo;
+  // `?? ""` is load-bearing: an omitted `repo` (the single-repo case) hydrates from the input row
+  // as `null`, not `""`, so the `repo === ""` sentinel below would miss and every entry would be
+  // filtered against a repo key of `null` — an empty substack, silently.
+  const repo = ctx.input.repo ?? "";
   const entries = repo === "" ? entriesInOrder(map) : entriesForRepo(map, repo);
   const skipAcceptanceReview = ctx.input.skipAcceptanceReview || map.skipAcceptanceReview === true;
 
@@ -115,6 +118,10 @@ export default smithers((ctx) => {
                     status: "implemented",
                     headSha: built?.headSha ?? "",
                     branchName: branch,
+                    // Carried forward so `stack push` can name this entry's real limitations. The
+                    // build knows them; the publish command runs later, in its own run, and would
+                    // otherwise have to re-review the diff to rediscover them.
+                    knownGaps: built?.knownGaps ?? [],
                   });
                   await saveStackMap(stackMapPath, setTip(recorded, entry.repo, branch));
                   return { ok: true, detail: `recorded ${entry.issueId} -> ${branch}` };

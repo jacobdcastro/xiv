@@ -49,6 +49,23 @@ Once a PR exists, the only signals left that GitHub alone can supply are **CI st
 **comments from human reviewers**. `xiv pr refine` and `xiv stack review` read exactly those, fix
 what they raise, and push — they do not poll, do not tag anyone, and never merge.
 
+## PR descriptions
+
+Before a PR opens, an agent reads **that PR's own diff** and writes the body: `Summary`,
+`Test Plan`, and `Known gaps`. For a stacked entry the diff is `base...branch` where the base is
+the entry below it, so it describes that entry's contribution and nothing inherited.
+
+Two things are deliberately *not* left to the agent:
+
+- **The metadata** — issue link, stack position, base branch — is appended from the stack map below
+  a rule. Asking an agent to restate facts you already hold only creates a way to get them wrong.
+- **Known gaps** — the findings the local review raised and the loop shipped without fixing are
+  recorded on the stack entry during `build`, then handed to the describer at `push`. They are the
+  literal answer to "what's still wrong with this", so they are carried rather than re-inferred.
+  Publishing runs later and in its own process, which is why they have to be persisted.
+
+The step is `continueOnFail`: if describing fails, the PR still opens with the plain footer.
+
 ## Stacked features (`xiv stack`)
 
 `xiv stack` takes a whole Linear feature — a project, or a parent issue with sub-issues — and
