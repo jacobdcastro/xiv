@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["vocs.config.ts", "src"]
+  "include": ["vocs.config.ts", "vite.config.ts", "src"]
 }
