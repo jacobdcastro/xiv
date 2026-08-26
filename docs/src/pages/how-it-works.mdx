@@ -6,7 +6,7 @@ The architecture: the xiv CLI launches Smithers workflows, which run agents agai
 
 1. **The xiv CLI** — runs from this repo's source via `bun link`. It parses your command, resolves `SMITHERS_HOME`, and either installs the pack (`init`/`update`) or launches a workflow.
 2. **The managed pack** — a copy of this repo's `pack/` (workflows, agent definitions, prompts, and its own dependencies) installed into `SMITHERS_HOME`. This is what actually executes; the repo copy is only the source.
-3. **The Smithers engine** — `smithers-orchestrator`, installed as a dependency of the pack. Every workflow command boils down to running `smithers up workflows/<name>.tsx --input '{…}'` inside `SMITHERS_HOME`, using the pack's own `node_modules/.bin/smithers`. Smithers executes the workflow graph durably: steps, retries, resumability, run state.
+3. **The [Smithers](https://smithers.sh) engine** — `smithers-orchestrator`, installed as a dependency of the pack. Every workflow command boils down to running `smithers up workflows/<name>.tsx --input '{…}'` inside `SMITHERS_HOME`, using the pack's own `node_modules/.bin/smithers`. Smithers executes the workflow graph durably: steps, retries, resumability, run state.
 4. **Agent tasks** — workflow steps that drive the `claude` and `codex` CLIs. Those agents do the actual work against the target repo (the directory you invoked xiv from, passed as `SMITHERS_TARGET_CWD`), Linear (over MCP), and GitHub (via `gh`).
 
 ```mermaid
@@ -33,6 +33,15 @@ Two consequences of this shape:
 
 - **The CLI is always live; the pack is versioned by install.** Command and flag changes take effect the moment you pull, because `xiv` runs from source. Workflow behavior only changes when you run `xiv update`, because the engine reads the copy in `SMITHERS_HOME` — never the repo's `pack/` directly (except under `xiv dev` — see below).
 - **The engine runs *in* `SMITHERS_HOME` but operates *on* your repo.** The working directory of the `smithers` process is `SMITHERS_HOME`; the repo being changed is whatever `SMITHERS_TARGET_CWD` points at. That's why you run xiv commands from inside the target repo.
+
+## Jujutsu under the stack
+
+The stacked-PR machinery is built on **[Jujutsu](https://jj-vcs.github.io/jj/)** (`jj`) rather than scripted `git rebase` — a core design choice, and most of what makes stacks cheap to operate:
+
+- `xiv stack init` runs `jj git init --colocate` once per repo: `.jj/` lives next to `.git/`, git stays the interface GitHub and CI see, and jj is purely local machinery. It's reversible — delete `.jj/` to undo.
+- Rebasing is jj's native model, not a scripted loop: when `stack amend` edits an entry or `stack review` fixes a finding in the branch that owns it, every descendant branch **re-flows automatically**, and the stack pushes the rewritten branches back out.
+
+This is why fixing a review comment at the bottom of a ten-PR stack is a one-command operation instead of nine manual rebases. Details in [Stack map & triage](/concepts/stack-map-and-triage).
 
 ## The managed pack
 

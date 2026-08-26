@@ -2,7 +2,7 @@
 
 The stacked-PR feature lifecycle: init, plan, build, status, triage, preview, push, review, and amend.
 
-`xiv stack` takes a whole Linear feature — a project, or a parent issue with sub-issues — and builds it as a **stack of locally-committed branches**: one reviewable branch per issue, each stacked on the one below it. You publish them to GitHub a few PRs at a time, and when a change lands low in the stack, jj re-flows it up through every descendant automatically.
+`xiv stack` takes a whole Linear feature — a project, or a parent issue with sub-issues — and builds it as a **stack of locally-committed branches**: one reviewable branch per issue, each stacked on the one below it. You publish them to GitHub a few PRs at a time, and when a change lands low in the stack, [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) — the rebase engine underneath the whole stack lifecycle — re-flows it up through every descendant automatically.
 
 Everything is keyed by `--feature <slug>`, which names the **stack map** — the source of truth linking each issue to its branch, position, status, and PR. The map lives at `<SMITHERS_HOME>/stacks/<feature>.json`.
 

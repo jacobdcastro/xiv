@@ -26,13 +26,19 @@ Model-tier variables (`XIV_TIER`, `XIV_MODEL_HEAVY`, `XIV_AGENT_MAX_USD`, …) a
 
 ## Installation
 
+Installing means cloning the repo — the `xiv` command runs straight from the clone's source:
+
 ```bash
-git clone <this repo> && cd xiv-workflows
+git clone https://github.com/jacobdcastro/workflows.git && cd workflows
 bun install
 bun link
 ```
 
-`bun link` points the `xiv` command at this repo's `src/cli.ts`. There is no build or publish step — the CLI runs from source, so pulling new CLI code takes effect immediately. Only the *pack* and *skills* need an explicit install step, which is what `init` and `update` do.
+`bun link` points the `xiv` command at this repo's `src/cli.ts`. There is no build or publish step — the CLI runs from source, so pulling new CLI code takes effect immediately. The clone can live anywhere (nothing depends on its path); wherever you keep it becomes the machine's canonical copy. Only the *pack* and *skills* need an explicit install step, which is what `init` and `update` do.
+
+:::note
+A clone-free install is planned — a single `bun` command that installs xiv as a package straight from GitHub, for machines that only run workflows and never touch the source. Until that lands, cloning is the supported path.
+:::
 
 ## `xiv init` and `xiv update` — the two layers
 
