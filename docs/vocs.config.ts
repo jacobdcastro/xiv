@@ -4,14 +4,15 @@ export default defineConfig({
   title: 'xiv',
   description:
     'Agent-operated workflows for Linear issues, PRs, and stacked features.',
+  baseUrl: 'https://xiv.sh',
   accentColor: '#8b5cf6',
   renderStrategy: 'full-static',
   socials: [
-    { icon: 'github', link: 'https://github.com/jacobdcastro/workflows' },
+    { icon: 'github', link: 'https://github.com/jacobdcastro/xiv' },
     { icon: 'x', link: 'https://x.com/jacobdcastro' },
   ],
   editLink: {
-    link: 'https://github.com/jacobdcastro/workflows/edit/main/docs/src/pages/:path',
+    link: 'https://github.com/jacobdcastro/xiv/edit/main/docs/src/pages/:path',
     text: 'Suggest changes to this page',
   },
   sidebar: [
