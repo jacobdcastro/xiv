@@ -6,6 +6,14 @@ export default defineConfig({
     'Agent-operated workflows for Linear issues, PRs, and stacked features.',
   accentColor: '#8b5cf6',
   renderStrategy: 'full-static',
+  socials: [
+    { icon: 'github', link: 'https://github.com/jacobdcastro/workflows' },
+    { icon: 'x', link: 'https://x.com/jacobdcastro' },
+  ],
+  editLink: {
+    link: 'https://github.com/jacobdcastro/workflows/edit/main/docs/src/pages/:path',
+    text: 'Suggest changes to this page',
+  },
   sidebar: [
     { text: 'What is xiv?', link: '/' },
     { text: 'Getting Started', link: '/getting-started' },

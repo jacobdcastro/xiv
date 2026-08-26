@@ -1,46 +1,33 @@
-# xiv
+---
+layout: minimal
+title: xiv
+---
 
-Agent-operated workflows for Linear issues, PRs, and stacked features.
+import { HomePage } from 'vocs'
 
-xiv is a thin CLI that launches managed, long-running agent workflows from whatever repo you're standing in: implement a Linear issue on a branch, ship it as a PR, settle a PR against CI and human comments, or build a whole feature overnight as a stack of PRs. The [Smithers](/how-it-works) engine runs the workflows; xiv installs, launches, and manages them.
+<HomePage.Root>
+  <HomePage.Logo />
+  <HomePage.Tagline>Agent-operated workflows for Linear issues, PRs, and stacked features</HomePage.Tagline>
+  <HomePage.Description>
+    Launch a managed agent workflow, then observe, triage, and intervene.
+  </HomePage.Description>
+  <HomePage.Buttons>
+    <HomePage.Button href="/getting-started" variant="accent">Get started</HomePage.Button>
+    <HomePage.Button href="/how-it-works">How it works</HomePage.Button>
+  </HomePage.Buttons>
+</HomePage.Root>
+
+```bash
+xiv implement ENG-123                       # issue → reviewed local branch
+xiv ship ENG-123                            # issue → PR, settled against CI + review
+xiv stack build --feature file-uploads      # whole feature → stack of PRs
+```
 
 ## The mental model
 
-You don't type the code. You launch a workflow, then **observe, triage, and intervene**:
+You don't type the code — you launch a workflow, then **observe, triage, and intervene**.
 
-- A command acts on the repo you invoke it from. xiv sets `SMITHERS_TARGET_CWD` to that directory and hands it to the workflow.
-- The work is Linear-issue-driven, and the output is ordinary git branches and GitHub PRs — nothing about the tooling is visible on GitHub.
-- Code review happens **locally**, inside the implement loop, before anything is pushed. Once a PR exists, the only GitHub-side signals xiv reads are CI status and human review comments. See [Review model](/concepts/review-model).
-- A run is long-lived, so operating one is a loop: launch, watch (`xiv ps`, `xiv logs`, `xiv ui`, `xiv stack triage`), resume transient failures, escalate real trouble. `xiv panic` cancels every active run at once if something runs away.
-
-xiv is built to be driven by an agent at least as often as by a human — the [xiv skill](/skills/xiv) routes an agent to the right command, and [For Agents](/for-agents) explains how agents should read this site.
-
-## First command
-
-```bash
-# in this repo, once
-bun install && bun link
-xiv init
-
-# in the repo you want worked on
-cd /path/to/target-repo
-xiv implement ENG-123
-```
-
-That runs the [linear-implement](/workflows/linear-implement) workflow: fetch the issue, plan, then loop `implement → validate → review` (up to 3 passes) on a dedicated branch — all local, nothing pushed. [Getting Started](/getting-started) walks through prerequisites and setup.
-
-## Where to go
-
-| Section | What it covers |
-|---|---|
-| [Getting Started](/getting-started) | Prerequisites, installation, `xiv init` / `xiv update`, a first run |
-| [How It Works](/how-it-works) | The CLI → managed pack → Smithers engine architecture, and where state lives |
-| [Commands](/commands) | Every command: [`implement`](/commands/implement), [`ship`](/commands/ship), the [`pr` family](/commands/pr), the [`stack` lifecycle](/commands/stack), [authoring](/commands/authoring), and [operations](/commands/operations) |
-| [Workflows](/workflows) | What each managed workflow actually does, step by step |
-| [Skills](/skills) | The prose instructions installed into your agents — the router, the operator, the review judgment |
-| Concepts | [Review model](/concepts/review-model), [Model tiers](/concepts/model-tiers), [Stack map & triage](/concepts/stack-map-and-triage), [Managed files](/concepts/managed-files) |
-| [For Agents](/for-agents) | How coding agents should consume these docs |
-
-:::tip
-`xiv how-to` prints the full stacked-feature orchestration runbook in the terminal, and `xiv <command> --help` is always the source of truth for flags.
-:::
+- Input is a Linear issue; output is ordinary git branches and PRs.
+- Code review happens locally, before anything is pushed.
+- Stacked features are built on **[Jujutsu](https://jj-vcs.github.io/jj/)** (`jj`), colocated with git: change one branch and every branch stacked above it re-flows automatically — GitHub still just sees git.
+- Watch runs with `xiv ps` / `xiv logs` / `xiv ui` — and `xiv panic` cancels everything if a run goes sideways.

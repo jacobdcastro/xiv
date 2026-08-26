@@ -5,6 +5,7 @@ import type { PathsForPages } from 'waku/router'
 
 // prettier-ignore
 type Page =
+  | { path: '/_slots'; render: 'static' }
   | { path: '/commands/authoring'; render: 'static' }
   | { path: '/commands/implement'; render: 'static' }
   | { path: '/commands'; render: 'static' }
