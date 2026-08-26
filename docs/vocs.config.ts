@@ -5,6 +5,7 @@ export default defineConfig({
   description:
     'Agent-operated workflows for Linear issues, PRs, and stacked features.',
   accentColor: '#8b5cf6',
+  renderStrategy: 'full-static',
   sidebar: [
     { text: 'What is xiv?', link: '/' },
     { text: 'Getting Started', link: '/getting-started' },

@@ -11,3 +11,7 @@ coverage/
 *.sqlite
 *.db-shm
 *.db-wal
+
+# Netlify build artifacts (docs site)
+netlify-functions/
+.netlify/

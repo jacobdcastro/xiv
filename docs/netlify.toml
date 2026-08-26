@@ -1,0 +1,9 @@
+# Netlify config for the docs site. Set the site's base directory to `docs`
+# in the Netlify UI; paths here are relative to that base.
+#
+# The site builds fully static (renderStrategy: 'full-static' in
+# vocs.config.ts) — every page is prerendered HTML, so there are no
+# functions and nothing runs at request time.
+[build]
+  command = "bun run build"
+  publish = "dist/public"
