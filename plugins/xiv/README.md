@@ -13,4 +13,10 @@ If you already have `ponytail@ponytail` or `i-have-adhd@i-have-adhd`, uninstall 
 
 At https://claude.ai/customize/plugins choose Add > Add marketplace, enter `jacobdcastro/xiv`, install `xiv`, then start a new session.
 
-Not yet tested there: whether the two dependencies and their hooks load. Chat skips hooks.
+## Always on
+
+- Each Mac: `touch ~/.claude/.i-have-adhd-always` (ponytail is on by default).
+- Cloud sessions: paste `cloud-setup.sh` into each environment's Setup script.
+- Chat and Duet: paste `instructions.md` into Settings > Instructions for Claude.
+
+Not yet tested: cloud sessions and Duet. The docs do not say whether Duet reads those Instructions.
