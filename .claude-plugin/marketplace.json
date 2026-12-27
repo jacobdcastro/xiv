@@ -1,0 +1,22 @@
+{
+  "name": "xiv",
+  "description": "Jacob's personal agent setup.",
+  "owner": { "name": "Jacob D. Castro" },
+  "plugins": [
+    {
+      "name": "xiv",
+      "description": "Everything in one install: ponytail, i-have-adhd and personal skills.",
+      "source": "./plugins/xiv"
+    },
+    {
+      "name": "ponytail",
+      "description": "Smallest change that fully solves the task.",
+      "source": { "source": "url", "url": "https://github.com/DietrichGebert/ponytail.git" }
+    },
+    {
+      "name": "i-have-adhd",
+      "description": "Action-first output for an ADHD reader.",
+      "source": { "source": "url", "url": "https://github.com/ayghri/i-have-adhd.git" }
+    }
+  ]
+}

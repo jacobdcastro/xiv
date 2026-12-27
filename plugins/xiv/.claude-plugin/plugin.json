@@ -1,0 +1,6 @@
+{
+  "name": "xiv",
+  "description": "Everything in one install: ponytail, i-have-adhd and personal skills.",
+  "author": { "name": "Jacob D. Castro" },
+  "dependencies": ["ponytail", "i-have-adhd"]
+}
