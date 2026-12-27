@@ -1,5 +1,19 @@
 # xiv
 
+## Claude plugin
+
+Always-on ponytail and i-have-adhd:
+
+```bash
+claude plugin marketplace add jacobdcastro/xiv
+claude plugin install xiv@xiv
+touch ~/.claude/.i-have-adhd-always
+```
+
+Cloud, chat and Duet setup: [plugins/xiv/README.md](plugins/xiv/README.md).
+
+## Smithers CLI
+
 Thin CLI for running the managed Smithers Linear/PR workflows from any repo.
 
 ```bash
